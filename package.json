@@ -1,0 +1,32 @@
+{
+  "name": "hnapi",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Unofficial Hacker News API",
+  "license": "MIT",
+  "author": "Lim Chee Aun",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "deploy:dry": "cf deploy --dry-run",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "he": "^2.0.0",
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.1.1",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/he": "^1.2.3",
+    "cf": "^1.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
