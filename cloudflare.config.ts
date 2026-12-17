@@ -5,6 +5,7 @@ export default defineConfig({
     name: 'hnapi',
     entrypoint: './src/index.js',
     compatibilityDate: '2026-12-16',
+    domains: ['api.hackerwebapp.com'],
     cache: {
       enabled: true,
       crossVersionCache: true,
