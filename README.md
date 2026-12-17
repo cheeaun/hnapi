@@ -6,7 +6,7 @@ Small note: this is a rewrite of [node-hnapi](https://github.com/cheeaun/node-hn
 
 ## API
 
-All responses are JSON with CORS enabled (`Access-Control-Allow-Origin: *`) and cached for 15 minutes (`Cache-Control: public, max-age=900, s-maxage=450, stale-while-revalidate=600`). Upstream errors return status 200 with `{"error":"..."}` and `Cache-Control: no-store`.
+All responses are JSON with CORS enabled (`Access-Control-Allow-Origin: *`) and cached for 15 minutes (`Cache-Control: public, max-age=900, s-maxage=450`). Upstream errors return status 200 with `{"error":"..."}` and `Cache-Control: no-store`.
 
 ### Feeds
 
