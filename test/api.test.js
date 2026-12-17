@@ -93,4 +93,17 @@ describe('handleApi', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.text()).toBe('{"error":"Hacker News API request failed (500)"}');
   });
+
+  it('caches upstream item fetches with a short TTL', async () => {
+    const calls = [];
+    vi.stubGlobal('fetch', async (input, init) => {
+      calls.push({ url: String(input), cf: init?.cf });
+      return new Response(JSON.stringify({ id: 1, type: 'story', title: 'x', score: 1, by: 'u', time: 1 }), {
+        status: 200,
+      });
+    });
+
+    await handleApi(new Request('https://hnapi.internal/item/1'));
+    expect(calls[0].cf).toEqual({ cacheTtl: 60, cacheEverything: true });
+  });
 });

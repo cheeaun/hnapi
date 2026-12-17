@@ -27,23 +27,25 @@ describe('warmCache', () => {
 
     await warmCache(ctx);
 
-    expect(requests.map((r) => new URL(r.url).pathname)).toEqual([
-      '/feed/news',
-      '/feed/news/2',
-      '/feed/newest',
-      '/feed/newest/2',
-      '/feed/show',
-      '/feed/show/2',
-      '/feed/ask',
-      '/feed/ask/2',
-      '/feed/jobs',
-      '/feed/jobs/2',
-      '/feed/best',
-      '/feed/best/2',
-      '/item/1',
-      '/item/2',
-      '/item/3',
-    ]);
+    expect(requests.map((r) => new URL(r.url).pathname).sort()).toEqual(
+      [
+        '/feed/news',
+        '/feed/news/2',
+        '/feed/newest',
+        '/feed/newest/2',
+        '/feed/show',
+        '/feed/show/2',
+        '/feed/ask',
+        '/feed/ask/2',
+        '/feed/jobs',
+        '/feed/jobs/2',
+        '/feed/best',
+        '/feed/best/2',
+        '/item/1',
+        '/item/2',
+        '/item/3',
+      ].sort()
+    );
     expect(requests.every((r) => r.method === 'GET')).toBe(true);
     expect(requests.every((r) => new URL(r.url).hostname === 'hnapi.internal')).toBe(true);
     expect(requests.every((r) => new URL(r.url).search === '')).toBe(true);

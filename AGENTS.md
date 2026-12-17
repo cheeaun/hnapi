@@ -34,6 +34,8 @@
 - No HTML scraping. `/shownew`, `/active`, `/noobstories`, `/newcomments` are intentionally unsupported (HN Firebase API doesn't provide them; legacy endpoints scraped `news.ycombinator.com` HTML, and HN returns 419 to Workers egress anyway).
 - Item warming is intentionally limited to `news` pages 1–2 (`WARMED_ITEM_FEEDS`): each stale refresh re-fetches full comment trees over Firebase REST (one subrequest per comment), so widening it multiplies HN load. Cron duration limit is 15 min; cold warm measured ~2 min locally.
 - HN data via Firebase REST `https://hacker-news.firebaseio.com/v0`: list endpoints + `/item/:id.json`; recursive comment/poll expansion in `src/hn.js`. Each comment is one subrequest.
+- Upstream `fetch()` sets `cf: { cacheTtl: 60, cacheEverything: true }` so repeat HN item fetches between Worker-cache misses are absorbed by Cloudflare's edge cache (HN sends `Cache-Control: no-cache`; 60s keeps scores/comments fresh enough).
+- Subrequest fan-out is bounded (`src/limit.js`): `fetchStories` and `expandItem` use a 16-way limiter; the warmer runs feeds at 12-way and item trees at 6-way concurrency. The warmer was fully serial before (one long cron invocation).
 - Firebase RTDB WebSocket (`wss://hacker-news.firebaseio.com/.ws?v=5`, wire protocol `g` one-shot gets over a single connection) was benchmarked and rejected: Workers cannot reuse an I/O object (WebSocket) across requests, so each request pays a ~450ms handshake; in workerd it was no faster than REST (small item 2.1–2.9s vs 1.6–2.3s; 1,334-comment thread 6.8–7.5s vs 5.5–6.6s). Stick with REST.
 
 ## API compatibility invariants

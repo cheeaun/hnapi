@@ -1,6 +1,10 @@
+import { mapLimit } from './limit.js';
+
 const WARMED_FEEDS = ['news', 'newest', 'show', 'ask', 'jobs', 'best'];
 const WARMED_PAGES = [1, 2];
 const WARMED_ITEM_FEEDS = ['news'];
+const FEED_CONCURRENCY = 12;
+const ITEM_CONCURRENCY = 6;
 
 /**
  * @param {import('./gateway.js').GatewayContext} ctx
@@ -24,23 +28,24 @@ export async function warmCache(ctx) {
   /** @type {Set<string>} */
   const itemIds = new Set();
 
-  for (const feed of WARMED_FEEDS) {
-    for (const page of WARMED_PAGES) {
-      const path = '/feed/' + feed + (page > 1 ? '/' + page : '');
-      const response = await warm(path);
-      if (WARMED_ITEM_FEEDS.includes(feed)) {
-        const items = await response.json();
-        for (const item of items) {
-          if (item && item.id != null) itemIds.add(String(item.id));
-        }
-      } else {
-        await response.body?.cancel();
-      }
-    }
-  }
+  const feeds = WARMED_FEEDS.flatMap((feed) =>
+    WARMED_PAGES.map((page) => ({ feed, path: '/feed/' + feed + (page > 1 ? '/' + page : '') }))
+  );
 
-  for (const id of itemIds) {
+  await mapLimit(feeds, FEED_CONCURRENCY, async ({ feed, path }) => {
+    const response = await warm(path);
+    if (WARMED_ITEM_FEEDS.includes(feed)) {
+      const items = await response.json();
+      for (const item of items) {
+        if (item && item.id != null) itemIds.add(String(item.id));
+      }
+    } else {
+      await response.body?.cancel();
+    }
+  });
+
+  await mapLimit([...itemIds], ITEM_CONCURRENCY, async (id) => {
     const response = await warm('/item/' + id);
     await response.body?.cancel();
-  }
+  });
 }
