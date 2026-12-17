@@ -310,7 +310,13 @@ export function parseNewComments(html) {
  */
 export async function fetchScrapedPage(name) {
   if (!SCRAPED_PAGES.includes(name)) throw new Error('Unknown page: ' + name);
-  const response = await fetch(`${HN_WEB_BASE}/${name}`);
+  const response = await fetch(`${HN_WEB_BASE}/${name}`, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; hnapi/1.0; +https://github.com/cheeaun/hnapi)',
+      Accept: 'text/html,application/xhtml+xml',
+      'Accept-Language': 'en-US,en;q=0.9',
+    },
+  });
   if (!response.ok) {
     try {
       await response.body?.cancel();
