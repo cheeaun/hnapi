@@ -16,7 +16,7 @@ const HTML_ESCAPES = {
   "'": '&#39;',
 };
 
-const FEEDS = ['news', 'news2', 'newest', 'ask', 'show', 'jobs', 'best'];
+const FEEDS = ['news', 'news2', 'newest', 'ask', 'show', 'jobs', 'best', 'shownew', 'active', 'noobstories', 'newcomments'];
 
 /**
  * @param {string} value

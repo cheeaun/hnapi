@@ -8,6 +8,7 @@ export function parsePage(raw) {
 }
 
 const FEED_RE = /^\/(news|news2|newest|ask|show|jobs|best)$/;
+const SCRAPED_RE = /^\/(shownew|active|noobstories|newcomments)$/;
 const ITEM_RE = /^\/item\/(\d+)$/;
 
 /**
@@ -31,6 +32,11 @@ export function resolveRoute(url) {
     }
 
     return '/feed/' + rawBase + (page > 1 ? '/' + page : '');
+  }
+
+  const scrapedMatch = SCRAPED_RE.exec(pathname);
+  if (scrapedMatch) {
+    return '/scrape/' + scrapedMatch[1];
   }
 
   const itemMatch = ITEM_RE.exec(pathname);

@@ -1,6 +1,7 @@
 const WARMED_FEEDS = ['news', 'newest', 'show', 'ask', 'jobs', 'best'];
 const WARMED_PAGES = [1, 2];
 const WARMED_ITEM_FEEDS = ['news'];
+const WARMED_SCRAPED = ['shownew', 'active', 'noobstories', 'newcomments'];
 
 /**
  * @param {import('./gateway.js').GatewayContext} ctx
@@ -37,6 +38,11 @@ export async function warmCache(ctx) {
         await response.body?.cancel();
       }
     }
+  }
+
+  for (const page of WARMED_SCRAPED) {
+    const response = await warm('/scrape/' + page);
+    await response.body?.cancel();
   }
 
   for (const id of itemIds) {

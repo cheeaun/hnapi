@@ -54,7 +54,7 @@ export function formatRootInfo() {
     desc: 'Unofficial Hacker News API',
     version: '1.0.0',
     project_url: 'https://github.com/cheeaun/hnapi/',
-    documentation_url: 'https://github.com/cheeaun/hnapi/wiki/API-Documentation',
+    documentation_url: 'https://github.com/cheeaun/hnapi#api',
     author: 'cheeaun',
     author_url: 'http://cheeaun.com/',
     runtime: 'cloudflare-workers',
