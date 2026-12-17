@@ -54,11 +54,12 @@
 
 ## Deploy / migration runbook
 
-1. `npx cf auth login` (one-time; not needed for `build` or `deploy:dry`).
-2. `npm run deploy` -> Worker `hnapi`; smoke-test `https://hnapi.<subdomain>.workers.dev`.
-3. Cut over the production hostname: remove old DNS record/route to legacy host, then either add `domains: ['<PROD_HOST>']` under `worker` in `cloudflare.config.ts` and deploy, or attach the custom domain in the Cloudflare dashboard. Cloudflare creates DNS + certificate.
-4. Delete old hosting apps and old DNS records; old legacy hostnames are intentionally retired.
-5. Useful cf commands: `cf workers list`, `cf workers deployments`, `cf dns records list`, `cf dns records delete`, `cf cache purge`, `cf rulesets` (WAF/rate limiting). Use `--help` / `cf schema` for exact args.
+- Repo: `https://github.com/cheeaun/hnapi` (public). Worker: `hnapi`, live at `https://hnapi.cheeaun.workers.dev`.
+- **Auto-deploy**: Workers Builds is connected to GitHub `cheeaun/hnapi` branch `main` (build command empty, deploy command `npx cf deploy`, build caching on, previews off, build token `59028a62-b647-4a0f-b40b-82822451dc4d`). Pushes to `main` deploy automatically. Inspect with `cf builds workers get <worker_tag>`, `cf builds list --worker <worker_tag>`, `cf builds logs <build_uuid>`. Worker tag: `53c0c58897a345538423f5cd65ada931`.
+- Manual deploy: `npm run deploy` -> Worker `hnapi` (`cf` runs build + deploy; no secrets/bindings needed).
+- Cut over the production hostname: remove old DNS record/route to legacy host, then either add `domains: ['<PROD_HOST>']` under `worker` in `cloudflare.config.ts` and push (or deploy), or attach the custom domain in the Cloudflare dashboard. Cloudflare creates DNS + certificate.
+- Delete old hosting apps and old DNS records; old legacy hostnames are intentionally retired.
+- Useful cf commands: `cf workers list`, `cf workers deployments list --worker hnapi`, `cf dns records list`, `cf dns records delete`, `cf cache purge`, `cf rulesets` (WAF/rate limiting). Use `--help` / `cf schema` for exact args.
 
 ## Spam controls (Cloudflare zone)
 
@@ -76,4 +77,5 @@
 - Vite plugin v2 always writes `.cloudflare/output`; generated `.cloudflare/types` is gitignored.
 - `vite.config.js` sets `server.cors: false` so Vite's dev server doesn't intercept OPTIONS or add `Vary: Origin`; keep it to match Worker headers locally.
 - `timeAgo` uses UTC calendar math (Worker runtime is UTC); tests pass regardless of host timezone.
-- Never run `npm run deploy` without explicit user request; `deploy:dry` is safe offline.
+- Auto-deploy is configured via Workers Builds (GitHub repo connected); pushes to `main` deploy automatically.
+- Never run `npm run deploy` manually without explicit user request; pushing to `main` (or `deploy:dry` for checks) is the normal path.
