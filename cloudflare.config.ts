@@ -15,6 +15,7 @@ export default defineConfig({
       Api: exports.worker({ cache: { enabled: true } }),
     },
     triggers: [triggers.scheduled({ schedule: '*/5 * * * *' })],
+    placement: { mode: 'smart' },
     observability: {
       enabled: true,
     },
