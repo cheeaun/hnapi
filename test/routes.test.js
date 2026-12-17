@@ -31,13 +31,6 @@ describe('resolveRoute', () => {
     expect(route('/best')).toBe('/feed/best');
   });
 
-  it('routes scraped pages and ignores query params', () => {
-    expect(route('/shownew')).toBe('/scrape/shownew');
-    expect(route('/active?page=2')).toBe('/scrape/active');
-    expect(route('/noobstories')).toBe('/scrape/noobstories');
-    expect(route('/newcomments')).toBe('/scrape/newcomments');
-  });
-
   it('routes items', () => {
     expect(route('/item/123?x=1')).toBe('/item/123');
     expect(route('/item/0001')).toBe('/item/0001');
@@ -56,6 +49,9 @@ describe('resolveRoute', () => {
     expect(route('/user/pg')).toBeNull();
     expect(route('/comments/1')).toBeNull();
     expect(route('/nope')).toBeNull();
+    for (const name of ['newcomments', 'shownew', 'active', 'noobstories']) {
+      expect(route('/' + name)).toBeNull();
+    }
     expect(route('/newcomments/')).toBeNull();
   });
 });

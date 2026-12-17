@@ -2,7 +2,6 @@ import { Hono } from 'hono';
 import { CACHE_CONTROL, JSON_CONTENT_TYPE } from './constants.js';
 import { formatItem, formatRootInfo, formatStory } from './format.js';
 import { FEED_ENDPOINTS, fetchItemTree, fetchStories } from './hn.js';
-import { SCRAPED_PAGES, fetchScrapedPage, parseNewComments, parseStories } from './scrape.js';
 
 /**
  * @param {unknown} data
@@ -56,16 +55,6 @@ async function feedResponse(c, page) {
 
 api.get('/feed/:base', (c) => feedResponse(c, 1));
 api.get('/feed/:base/:page', (c) => feedResponse(c, parseInt(c.req.param('page') || '', 10)));
-
-api.get('/scrape/:name', async (c) => {
-  const name = c.req.param('name');
-  if (!name || !SCRAPED_PAGES.includes(name)) {
-    throw new Error('Not found');
-  }
-  const html = await fetchScrapedPage(name);
-  const data = name === 'newcomments' ? parseNewComments(html) : parseStories(html);
-  return jsonResponse(data);
-});
 
 api.get('/item/:id', async (c) => {
   const id = c.req.param('id');

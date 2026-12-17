@@ -43,35 +43,6 @@ Each item in the array has the fields:
 - Job posts have `points` and `user` set to `null`.
 - Stories without an external URL use `"url": "item?id=..."` and omit `domain`.
 
-### Scraped feeds
-
-| Endpoint | Returns |
-| --- | --- |
-| `GET /shownew` | Show HN newest, scraped from the HN site |
-| `GET /active` | Active stories, scraped from the HN site |
-| `GET /noobstories` | New stories by new users, scraped from the HN site |
-| `GET /newcomments` | Latest comments, scraped from the HN site |
-
-These return 30 items. Story fields are the same as feeds except `id` is a string, `time` is omitted, and `time_ago` comes from the HN page. `/newcomments` returns comment objects with `id` (string), `level`, `user`, `time_ago`, `content` (HTML), and nested `comments`. Query params are ignored.
-
-Example request: `GET /active`
-
-```json
-[
-  {
-    "id": "50927814",
-    "title": "Example story",
-    "url": "item?id=50927814",
-    "domain": null,
-    "points": 1451,
-    "user": "pupppet",
-    "time_ago": "8 hours ago",
-    "comments_count": 655,
-    "type": "ask"
-  }
-]
-```
-
 ### Item
 
 `GET /item/:id`
